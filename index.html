@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PostForge</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5a524'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='700' text-anchor='middle' fill='%23101518'%3EPF%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">PF</span>
+      <div>
+        <strong>PostForge</strong>
+        <small>local studio</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-view="create"><span class="nav-icon">✦</span> Create</button>
+      <button class="nav-btn" data-view="queue"><span class="nav-icon">▤</span> Posts <span id="navCount" class="pill">0</span></button>
+      <button class="nav-btn" data-view="schedule"><span class="nav-icon">◷</span> Schedule</button>
+      <button class="nav-btn" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div id="statsMini" class="stats-mini">Loading...</div>
+      <div class="local-note"><span class="dot"></span> Local only. No credits.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumbs"><span>Studio</span><span class="crumb-sep">/</span><span id="crumbCurrent">Create</span></div>
+        <h1 id="viewTitle">Create</h1>
+        <p id="viewSub">Turn one page into a batch of platform-ready posts.</p>
+      </div>
+      <div class="top-actions">
+        <button id="newBatchBtn" class="ghost">New batch</button>
+        <button id="exportTop" class="ghost">Export approved</button>
+        <button id="refreshBtn" class="icon-btn" title="Refresh">↻</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <section id="view-create" class="view">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Local content engine</span>
+          <h2>One page in.<br><span class="grad-text">A month of posts out.</span></h2>
+          <p>Pull any article or product page. PostForge writes platform-native copy, designs the image, and queues the batch. No credits, no caps.</p>
+          <div class="hero-flow">
+            <div class="flow-step"><b>01</b><span>Paste a URL</span></div>
+            <span class="flow-line"></span>
+            <div class="flow-step"><b>02</b><span>Generate</span></div>
+            <span class="flow-line"></span>
+            <div class="flow-step"><b>03</b><span>Schedule</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="pin-card pin-back">
+            <div class="pin-top"><span class="pin-dot"></span><span>LinkedIn</span></div>
+            <div class="pin-image img-b"></div>
+            <div class="pin-lines"><i></i><i></i></div>
+          </div>
+          <div class="pin-card pin-mid">
+            <div class="pin-top"><span class="pin-dot"></span><span>Instagram</span></div>
+            <div class="pin-image img-c"></div>
+            <div class="pin-lines"><i></i><i></i></div>
+          </div>
+          <div class="pin-card pin-front">
+            <div class="pin-top"><span class="pin-dot"></span><span>Pinterest</span></div>
+            <div class="pin-image img-a"></div>
+            <div class="pin-lines"><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-top"><span>Total posts</span><span class="stat-mark">Σ</span></div>
+          <strong id="statTotal">0</strong>
+          <em>across all sources</em>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>Ready</span><span class="stat-mark green">✓</span></div>
+          <strong id="statApproved">0</strong>
+          <em>approved to publish</em>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>Queued</span><span class="stat-mark blue">◷</span></div>
+          <strong id="statScheduled">0</strong>
+          <em>scheduled locally</em>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>Published</span><span class="stat-mark purple">↗</span></div>
+          <strong id="statPublished">0</strong>
+          <em>delivered by the worker</em>
+        </div>
+      </div>
+
+      <div class="create-grid">
+        <div class="create-main">
+          <div class="panel source-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Start with a source</h2>
+                <p class="panel-sub">Article, product page, or RSS item. The page is read once.</p>
+              </div>
+              <span class="step-chip">Step 1</span>
+            </div>
+            <form id="sourceForm" class="source-form">
+              <div class="url-field">
+                <span class="url-icon">↗</span>
+                <input id="sourceUrl" type="url" placeholder="https://your-site.com/blog/post" autocomplete="off" required>
+                <button type="submit" class="primary" id="fetchBtn">Fetch source</button>
+              </div>
+              <p class="hint">Public pages only. The page is stored locally and never uploaded to a third party by this app.</p>
+            </form>
+            <div id="sourcePreview" class="source-preview hidden"></div>
+          </div>
+
+          <div id="generatePanel" class="panel generate-panel hidden">
+            <div class="panel-head">
+              <div>
+                <h2>Build the batch</h2>
+                <p class="panel-sub">Choose the channels and how many posts you want per channel.</p>
+              </div>
+              <span id="modeBadge" class="badge">Demo</span>
+            </div>
+            <label>Platforms</label>
+            <div id="platformChecks" class="checks"></div>
+            <div class="batch-row">
+              <div class="batch-field">
+                <label for="postCount">Posts per platform</label>
+                <select id="postCount">
+                  <option>1</option>
+                  <option selected>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                </select>
+              </div>
+              <div class="batch-field grow">
+                <label for="toneInput">Tone</label>
+                <input id="toneInput" type="text" placeholder="friendly, clear, practical">
+              </div>
+              <button id="generateBtn" class="primary generate-btn">Generate posts</button>
+            </div>
+            <p class="hint">Demo mode writes local sample copy and needs no key. Add a real model in Settings for production copy.</p>
+          </div>
+
+          <div id="howPanel" class="panel how-panel">
+            <div class="panel-head">
+              <div>
+                <h2>How a batch works</h2>
+                <p class="panel-sub">Three steps, one local loop. Nothing is published until you approve it.</p>
+              </div>
+            </div>
+            <div class="how-grid">
+              <div class="how-step">
+                <span class="how-num">01</span>
+                <h4>Fetch the page</h4>
+                <p>PostForge reads the title, description, body and lead image. One URL is enough.</p>
+              </div>
+              <div class="how-step">
+                <span class="how-num">02</span>
+                <h4>Generate the set</h4>
+                <p>Copy and images are written per channel, then saved as editable drafts.</p>
+              </div>
+              <div class="how-step">
+                <span class="how-num">03</span>
+                <h4>Approve and queue</h4>
+                <p>Schedule the batch, let the worker deliver it, or export a ZIP for another tool.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="create-side">
+          <div class="panel side-card">
+            <div class="panel-head">
+              <h3>Channels</h3>
+              <span class="badge">5</span>
+            </div>
+            <div class="channel-list">
+              <span class="channel"><i class="ch-dot pinterest"></i>Pinterest</span>
+              <span class="channel"><i class="ch-dot instagram"></i>Instagram</span>
+              <span class="channel"><i class="ch-dot facebook"></i>Facebook</span>
+              <span class="channel"><i class="ch-dot linkedin"></i>LinkedIn</span>
+              <span class="channel"><i class="ch-dot x"></i>X</span>
+            </div>
+            <p class="hint">One batch, five native formats. Images are 2:3 and sized for feeds.</p>
+          </div>
+
+          <div class="panel side-card">
+            <div class="panel-head">
+              <h3>Recent sources</h3>
+              <span id="sourceCount" class="muted">0</span>
+            </div>
+            <div id="recentSources" class="recent-list">
+              <div class="recent-empty">No sources fetched yet.</div>
+            </div>
+          </div>
+
+          <div class="panel side-card tip-card">
+            <span class="eyebrow">Local by design</span>
+            <p>Database, images, keys and exports stay on this machine. Nothing is sent to a hosted PostForge service.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div id="resultsWrap" class="hidden">
+        <div class="section-head">
+          <div>
+            <h2>Generated posts</h2>
+            <p class="panel-sub">Edit, approve, schedule, or publish each one.</p>
+          </div>
+          <span id="resultMeta" class="muted"></span>
+        </div>
+        <div id="postGrid" class="post-grid"></div>
+      </div>
+    </section>
+
+    <section id="view-queue" class="view hidden">
+      <div class="queue-toolbar">
+        <div class="tabs" id="queueTabs">
+          <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="draft">Draft</button>
+          <button class="tab" data-filter="approved">Approved</button>
+          <button class="tab" data-filter="scheduled">Scheduled</button>
+          <button class="tab" data-filter="published">Published</button>
+          <button class="tab" data-filter="failed">Failed</button>
+        </div>
+        <button id="bulkScheduleBtn" class="ghost">Schedule approved</button>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+    </section>
+
+    <section id="view-schedule" class="view hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Upcoming queue</h2>
+            <p class="panel-sub">The local worker checks every 30 seconds and publishes due posts.</p>
+          </div>
+          <button id="runDueBtn" class="ghost">Run due now</button>
+        </div>
+        <div id="scheduleList" class="queue-list"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <form id="settingsForm" class="settings-form">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Brand</h2>
+              <p class="panel-sub">Used on every generated image and in the copy prompt.</p>
+            </div>
+            <span class="step-chip">Identity</span>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label for="brandName">Brand name</label>
+              <input id="brandName" name="brandName" type="text">
+              <label for="brandTagline">Tagline</label>
+              <input id="brandTagline" name="brandTagline" type="text" placeholder="Optional">
+            </div>
+            <div>
+              <label for="primaryColor">Primary color</label>
+              <div class="color-row"><input id="primaryColor" name="primaryColor" type="color"><input id="primaryColorText" type="text" readonly></div>
+              <label for="accentColor">Accent color</label>
+              <div class="color-row"><input id="accentColor" name="accentColor" type="color"><input id="accentColorText" type="text" readonly></div>
+            </div>
+          </div>
+          <label for="tone">Default tone</label>
+          <input id="tone" name="tone" type="text" placeholder="friendly, clear, practical">
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Copy model</h2>
+              <p class="panel-sub">Any OpenAI-compatible chat completions endpoint works.</p>
+            </div>
+            <span class="badge">OpenAI-compatible</span>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label for="llmProvider">Provider</label>
+              <select id="llmProvider" name="llmProvider">
+                <option value="mock">Demo copy (no key)</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="openai">OpenAI</option>
+                <option value="custom">Custom endpoint</option>
+              </select>
+              <label for="llmBaseUrl">Base URL</label>
+              <input id="llmBaseUrl" name="llmBaseUrl" type="url">
+            </div>
+            <div>
+              <label for="llmModel">Model</label>
+              <input id="llmModel" name="llmModel" type="text">
+              <label for="llmApiKey">API key</label>
+              <input id="llmApiKey" name="llmApiKey" type="password" autocomplete="off" placeholder="Saved locally">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Images</h2>
+              <p class="panel-sub">Template mode is free and local. AI mode uses an OpenAI-compatible image endpoint.</p>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label for="imageMode">Mode</label>
+              <select id="imageMode" name="imageMode">
+                <option value="template">Template (free, local)</option>
+                <option value="ai">AI image API</option>
+              </select>
+              <label for="imageBaseUrl">Image base URL</label>
+              <input id="imageBaseUrl" name="imageBaseUrl" type="url">
+            </div>
+            <div>
+              <label for="imageModel">Image model</label>
+              <input id="imageModel" name="imageModel" type="text">
+              <label for="imageApiKey">Image API key</label>
+              <input id="imageApiKey" name="imageApiKey" type="password" autocomplete="off" placeholder="Saved locally">
+            </div>
+          </div>
+          <label class="checkline"><input id="overlayText" name="overlayText" type="checkbox"> Put headline text on AI images</label>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Publishing</h2>
+              <p class="panel-sub">Choose how the local worker delivers a due post.</p>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label for="publishMode">Mode</label>
+              <select id="publishMode" name="publishMode">
+                <option value="export">Local export (folder)</option>
+                <option value="webhook">Webhook</option>
+                <option value="pinterest">Pinterest API</option>
+              </select>
+              <label for="webhookUrl">Webhook URL</label>
+              <input id="webhookUrl" name="webhookUrl" type="url" placeholder="https://hook.example.com/...">
+            </div>
+            <div>
+              <label for="pinterestBoardId">Pinterest board ID</label>
+              <input id="pinterestBoardId" name="pinterestBoardId" type="text">
+              <label for="pinterestToken">Pinterest access token</label>
+              <input id="pinterestToken" name="pinterestToken" type="password" autocomplete="off" placeholder="Saved locally">
+            </div>
+          </div>
+          <p class="hint">Export writes images and captions to the exports folder. Webhook posts JSON with a base64 image. Pinterest uses the v5 API with your token.</p>
+        </div>
+
+        <div class="save-row">
+          <button type="submit" class="primary">Save settings</button>
+          <span class="muted">Keys stay in <code>data/postforge.db</code> on this machine.</span>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
